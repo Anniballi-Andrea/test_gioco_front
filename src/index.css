@@ -1,0 +1,137 @@
+@import url("bootstrap");
+
+.grid {
+  display: inline-block;
+  user-select: none;
+}
+
+.grid>div {
+  display: flex;
+
+}
+
+.tile {
+  width: 18px;
+  height: 18px;
+
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  border: 0.3px solid black;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile-deposit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  /* Sopra il terreno */
+  pointer-events: none;
+}
+
+.tile-unit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  /* Sopra al cristallo */
+  font-size: 11px;
+  /* Dimensione dell'emoji per farla stare nei 18px */
+  line-height: 1;
+  pointer-events: none;
+}
+
+.tile-unit img {
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+}
+
+
+
+.tile-deposit img {
+  max-width: 85%;
+  /* Lascia un minimo di margine per vedere il terreno sotto */
+  max-height: 85%;
+  object-fit: contain;
+  /* Mantiene le proporzioni senza deformare il cristallo */
+}
+
+.tile.tile-highlight::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 235, 59, 0.4);
+  box-shadow: inset 0 0 0 1.5px #fbc02d;
+  z-index: 3;
+  /* L'evidenziazione copre tutto */
+  pointer-events: none;
+}
+
+.tile.tile-mining-highlight::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 229, 255, 0.35);
+  /* Celeste semi-trasparente */
+  box-shadow: inset 0 0 0 1.5px #00b0ff;
+  /* Bordo azzurro acceso */
+  z-index: 3;
+  /* Copre tutto per dare feedback di selezione d'azione */
+  pointer-events: none;
+}
+
+.grass {
+  background-image: url(./assets/img/tyles/grass.png);
+}
+
+.water {
+  background-image: url(./assets/img/tyles/wather.png);
+}
+
+.forest {
+  background-image: url(./assets/img/tyles/forest.png);
+}
+
+.mountain {
+  background-image: url(./assets/img/tyles/mountain.png);
+}
+
+.hill {
+  background-image: url(./assets/img/tyles/hill.png);
+}
+
+.tile.tile-highlight::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  background-color: rgba(255, 235, 59, 0.4);
+  box-shadow: inset 0 0 0 1.5px #fbc02d;
+  pointer-events: none;
+}
