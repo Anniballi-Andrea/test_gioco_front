@@ -1,0 +1,184 @@
+import axios from "axios";
+import { useState } from "react";
+import { useContext } from "react";
+import { createContext } from "react";
+
+const GameContext = createContext();
+
+export function GameProvider({ children }) {
+    const [gameState, setGameState] = useState(null);
+    const [selectedUnit, setSelectedUnit] = useState(null);
+    const [currentAction, setCurrentAction] = useState(null);
+
+    const api = "http://localhost:8080/api/game"
+
+    function handleStartGame() {
+        axios
+            .post(`${api}/start`)
+            .then(res => {
+                setGameState(res.data);
+                setSelectedUnit(null);
+                setCurrentAction(null);
+            })
+            .catch(err => console.error("errore di avvio", err));
+    }
+
+    function handleTileClick(x, y, unitOnTile) {
+        if (currentAction === 'MINING') {
+            if (isTileInMiningRange(x, y) && hasValidDeposit(x, y)) {
+                axios
+                    .post(`${api}/extract`, { unitId: selectedUnit.id, targetX: x, targetY: y })
+                    .then(res => {
+                        setGameState(res.data);
+                        setSelectedUnit(null);
+                        setCurrentAction(null);
+                    })
+                    .catch(err => alert("Impossibile estrarre."));
+            } else {
+                alert("Questa casella non contiene un deposito valido o è fuori portata.")
+                setCurrentAction(null);
+            }
+            return;
+        }
+
+        if (currentAction === `SPAWN_WARRIOR`) {
+            axios
+                .post(`${api}/units`, { type: `WARRIOR`, x, y })
+                .then(res => {
+                    setGameState(res.data);
+                    setCurrentAction(null);
+                })
+                .catch(err => alert("Impossibile spwnare l'unità qui", err));
+            return;
+        }
+
+
+        if (currentAction === `SPAWN_WIZARD`) {
+            axios
+                .post(`${api}/units`, { type: `WIZARD`, x, y })
+                .then(res => {
+                    console.log(res.data.units);
+                    setGameState(res.data);
+                    setCurrentAction(null);
+                })
+                .catch(err => alert("Impossibile spwnare l'unità qui", err));
+            return;
+        }
+
+        if (currentAction === "SPAWN_ARCHER") {
+            axios
+                .post(`${api}/units`, { type: `ARCHER`, x, y })
+                .then(res => {
+                    console.log(res.data.units);
+                    setGameState(res.data);
+                    setCurrentAction(null);
+                })
+                .catch(err => alert("Impossibile spwnare l'unità qui", err));
+            return;
+        }
+
+        if (unitOnTile) {
+            setSelectedUnit(unitOnTile);
+            return;
+        }
+
+        if (selectedUnit && !unitOnTile) {
+            if (selectedUnit.remainingMovement <= 0) {
+                alert("Movimento terminato");
+                setSelectedUnit(null);
+                return;
+            }
+
+            const dx = x - selectedUnit.x;
+            const dy = y - selectedUnit.y;
+            const distance = (dx * dx) + (dy * dy);
+            const maxMovement = selectedUnit.remainingMovement * selectedUnit.remainingMovement;
+
+            if (distance <= maxMovement) {
+                axios
+                    .post(`${api}/move`, { unitId: selectedUnit.id, x, y })
+                    .then(res => {
+                        setGameState(res.data);
+                        setSelectedUnit(null);
+                    })
+                    .catch(err => alert("Movimento rifiutato dal server."));
+            } else {
+                alert("Casella fuori dalla portata.");
+            }
+
+
+        }
+    }
+    function isTileReachable(x, y) {
+        if (!selectedUnit || selectedUnit.remainingMovement <= 0 || currentAction === 'MINING') return false;
+
+        const dx = x - selectedUnit.x;
+        const dy = y - selectedUnit.y;
+
+        const distanceSquared = (dx * dx) + (dy * dy);
+        const maxMovementSquadred = selectedUnit.remainingMovement * selectedUnit.remainingMovement;
+
+        return distanceSquared <= maxMovementSquadred
+
+    }
+
+    function handleStartMining() {
+        if (!selectedUnit) return;
+
+        if (selectedUnit.hasExtracted || selectedUnit.hasAttacked) {
+            alert("L'unità sta già eseguendo un azione in questo turno")
+            return;
+        }
+        setCurrentAction('MINING');
+    }
+
+    function isTileInMiningRange(x, y) {
+        if (!selectedUnit || currentAction !== 'MINING') return false;
+
+        // Distanza massima di 1 casella in ogni direzione (orizzontale, verticale, diagonale)
+        const dx = Math.abs(x - selectedUnit.x);
+        const dy = Math.abs(y - selectedUnit.y);
+
+        return dx <= 1 && dy <= 1;
+    }
+    function hasValidDeposit(x, y) {
+        const deposit = gameState?.map?.deposits?.[y]?.[x];
+        return deposit !== null && deposit !== undefined && deposit.amount > 0;
+    }
+
+    function handleEndTurn() {
+        axios.post(`${api}/end-turn`)
+            .then(res => {
+                setGameState(res.data);
+                setSelectedUnit(null);
+                setCurrentAction(null);
+            })
+            .catch(err => console.error("errore durante il cambio turno", err));
+    }
+
+    return (
+        <GameContext.Provider
+            value={{
+                gameState,
+                setGameState,
+                selectedUnit,
+                setSelectedUnit,
+                currentAction,
+                setCurrentAction,
+                handleStartGame,
+                handleTileClick,
+                isTileReachable,
+                handleStartMining,
+                isTileInMiningRange,
+                handleEndTurn
+            }}
+        >
+            {children}
+        </GameContext.Provider>
+    );
+
+}
+
+export function useGame() {
+    return useContext(GameContext);
+}
