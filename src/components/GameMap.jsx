@@ -6,6 +6,7 @@ import greenCrystalImg from "../assets/img/entity/green_crystal.png"
 import warriorImg from "../assets/img/entity/warrior.png"
 import wizardImg from "../assets/img/entity/wizard.png"
 import archerImg from "../assets/img/entity/archer.png"
+import UnitInMap from "./UnitInMap";
 
 const RESOURCE_IMAGES = {
     RED_CRYSTAL: redCrystalImg,
@@ -57,19 +58,7 @@ export default function GameMap() {
                                     )}
 
                                     {/* Icona/Immagine dell'Unità centrata (sovrapposta al cristallo) "👤" "🧙"<img clas src={warriorImg} alt="" />*/}
-                                    {unitOnTile && (
-                                        <div className="tile-unit">
-
-                                            {unitOnTile.type === "WARRIOR" && <img clas src={warriorImg} alt="👤" />
-                                            }
-                                            {unitOnTile.type === "WIZARD" && <img clas src={wizardImg} alt="🧙" />
-                                            }
-                                            {
-                                                unitOnTile.type === "ARCHER" && <img clas src={archerImg} alt="" />
-                                            }
-                                        </div>
-
-                                    )}
+                                    <UnitInMap unitOnTile={unitOnTile} />
                                 </div>
                             );
                         })}
