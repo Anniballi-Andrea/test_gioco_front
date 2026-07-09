@@ -1,4 +1,6 @@
 import axios from "axios";
+import { useEffect } from "react";
+import { useRef } from "react";
 import { useState } from "react";
 import { useContext } from "react";
 import { createContext } from "react";
@@ -9,6 +11,7 @@ export function GameProvider({ children }) {
     const [gameState, setGameState] = useState(null);
     const [selectedUnit, setSelectedUnit] = useState(null);
     const [currentAction, setCurrentAction] = useState(null);
+    const [mapOnPortal, setMapOnPortal] = useState(false);
 
     const api = "http://localhost:8080/api/game"
 
@@ -20,6 +23,7 @@ export function GameProvider({ children }) {
                 setGameState(res.data);
                 setSelectedUnit(null);
                 setCurrentAction(null);
+                setMapOnPortal(true);
             })
             .catch(err => console.error("errore di avvio", err));
     }
@@ -157,6 +161,27 @@ export function GameProvider({ children }) {
             .catch(err => console.error("errore durante il cambio turno", err));
     }
 
+    const mapRef = useRef(null)
+
+    useEffect(() => {
+        if (!mapRef.current) return;
+        if (!gameState.portal) return;
+
+        const TILE_SIZE = 32;
+        const container = mapRef.current;
+
+        const portalPixelX = gameState.portal.x * TILE_SIZE;
+        const portalPixelY = gameState.portal.y * TILE_SIZE;
+
+        container.scrollLeft =
+            portalPixelX - container.clientWidth / 2 + TILE_SIZE / 2;
+
+        container.scrollTop =
+            portalPixelY - container.clientHeight / 2 + TILE_SIZE / 2;
+
+        setMapOnPortal(false)
+    }, [mapOnPortal]);
+
     return (
         <GameContext.Provider
             value={{
@@ -171,7 +196,9 @@ export function GameProvider({ children }) {
                 isTileReachable,
                 handleStartMining,
                 isTileInMiningRange,
-                handleEndTurn
+                handleEndTurn,
+                mapRef,
+                setMapOnPortal
             }}
         >
             {children}

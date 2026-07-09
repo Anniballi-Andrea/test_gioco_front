@@ -5,16 +5,15 @@ import { useGame } from "../context/GameContext";
 import TileOnMap from "./TileOnMap";
 
 
+
 const DRAG_THRESHOLD = 6;
 
 export default function GameMap() {
 
     const {
-        gameState
+        gameState,
+        mapRef
     } = useGame()
-
-    const mapRef = useRef(null)
-
 
     const isDragging = useRef(false);
     const startX = useRef(0);
@@ -63,6 +62,8 @@ export default function GameMap() {
             hasDragged.current = false;
         }
     }
+
+
 
     return (
         <div className="col-md-9 text-center">

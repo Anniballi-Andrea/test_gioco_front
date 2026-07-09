@@ -7,6 +7,7 @@ export default function PlayerResources() {
 
     const {
         gameState,
+        setMapOnPortal
     } = useGame()
 
 
@@ -32,6 +33,9 @@ export default function PlayerResources() {
 
                 </div>
 
+            </div>
+            <div>
+                <button className="btn btn-warning" onClick={() => setMapOnPortal(true)}>Portal</button>
             </div>
         </>
     )

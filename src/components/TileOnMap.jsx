@@ -3,6 +3,7 @@ import { useGame } from "../context/GameContext";
 import redCrystalImg from "../assets/img/entity/red_crystal.png"
 import bluCrystalImg from "../assets/img/entity/blu_crystal.png"
 import greenCrystalImg from "../assets/img/entity/green_crystal.png"
+import portalImg from "../assets/img/entity/portal.png"
 import UnitInMap from "./UnitInMap";
 
 const RESOURCE_IMAGES = {
@@ -30,6 +31,7 @@ export default function TileOnMap({ tile, x, y }) {
     };
 
     const unitOnTile = gameState.units.find(u => u.x === x && u.y === y);
+    const portalOnTile = gameState.portal?.x == x && gameState.portal?.y == y ? gameState.portal : null;
 
     const depositOnTile = gameState.map.deposits?.[y]?.[x];
     const isReachable = isTileReachable(x, y);
@@ -40,6 +42,8 @@ export default function TileOnMap({ tile, x, y }) {
     let tileTooltip = `Coordinate: ${x},${y} (${terrainLabel})`;
     if (depositOnTile) tileTooltip += `\nRisorsa: ${depositOnTile.resourceType.toLowerCase()} (${depositOnTile.amount})`;
     if (unitOnTile) tileTooltip += `\nUnità ID: ${unitOnTile.id} (HP: ${unitOnTile.hp})`;
+    if (portalOnTile) tileTooltip += `\nPortale (HP: ${gameState.portal.hp})`;
+
 
     return (
         <div
@@ -54,6 +58,15 @@ export default function TileOnMap({ tile, x, y }) {
                     <img
                         src={RESOURCE_IMAGES[depositOnTile.resourceType]}
                         alt={depositOnTile.resourceType}
+                    />
+                </div>
+            )}
+
+            {portalOnTile && (
+                <div className="tile-portal">
+                    <img
+                        src={portalImg}
+                        alt="Portale"
                     />
                 </div>
             )}
