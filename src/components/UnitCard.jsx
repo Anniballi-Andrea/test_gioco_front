@@ -8,12 +8,22 @@ export default function UntiCard() {
         handleStartMining,
     } = useGame()
 
+
+    const UNIT_LABELS = {
+        WARRIOR: "Guerriero",
+        WIZARD: "Mago",
+        ARCHER: "Arcere"
+
+    }
+    const unitLabel = selectedUnit ? UNIT_LABELS[selectedUnit.type] ?? selectedUnit.type : "";
+
+
     return (
         <>
             {selectedUnit && (
                 <div className="mt-4 p-2 bg-white border rounded">
                     <h5>Statistiche Unità</h5>
-                    <p className="mb-1"><strong>{selectedUnit.type}</strong></p>
+                    <p className="mb-1"><strong>{unitLabel}</strong></p>
                     <p className="mb-1"><strong>HP:</strong> {selectedUnit.hp} / {selectedUnit.maxHp}</p>
                     <p className="mb-1"><strong>Attacco:</strong> {selectedUnit.attack} </p>
                     <p className="mb-1"><strong>Difesa:</strong> {selectedUnit.defense} </p>

@@ -1,7 +1,3 @@
-import axios from "axios";
-import { useState } from "react"
-
-
 
 import { useGame } from "../context/GameContext";
 import GameMap from "../components/GameMap";
@@ -14,13 +10,8 @@ export default function GamePage() {
 
     const {
         gameState,
-        selectedUnit,
-        setSelectedUnit,
-        currentAction,
-        setCurrentAction,
         handleStartGame,
-        handleStartMining,
-        handleEndTurn } = useGame()
+    } = useGame()
 
     return (
         <div className="container-fluid p-4">

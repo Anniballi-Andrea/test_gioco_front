@@ -16,6 +16,7 @@ export function GameProvider({ children }) {
         axios
             .post(`${api}/start`)
             .then(res => {
+                console.log("Portali ricevuti:", res.data.map);
                 setGameState(res.data);
                 setSelectedUnit(null);
                 setCurrentAction(null);

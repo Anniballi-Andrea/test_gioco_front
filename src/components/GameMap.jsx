@@ -1,70 +1,90 @@
+import { useRef } from "react";
 import { useGame } from "../context/GameContext";
 
-import redCrystalImg from "../assets/img/entity/red_crystal.png"
-import bluCrystalImg from "../assets/img/entity/blu_crystal.png"
-import greenCrystalImg from "../assets/img/entity/green_crystal.png"
-import warriorImg from "../assets/img/entity/warrior.png"
-import wizardImg from "../assets/img/entity/wizard.png"
-import archerImg from "../assets/img/entity/archer.png"
-import UnitInMap from "./UnitInMap";
 
-const RESOURCE_IMAGES = {
-    RED_CRYSTAL: redCrystalImg,
-    BLUE_CRYSTAL: bluCrystalImg,
-    GREEN_CRYSTAL: greenCrystalImg
-};
+import TileOnMap from "./TileOnMap";
+
+
+const DRAG_THRESHOLD = 6;
 
 export default function GameMap() {
 
     const {
-        gameState,
-        handleTileClick,
-        isTileReachable,
-        isTileInMiningRange,
+        gameState
     } = useGame()
+
+    const mapRef = useRef(null)
+
+
+    const isDragging = useRef(false);
+    const startX = useRef(0);
+    const startY = useRef(0);
+    const scrollLeft = useRef(0);
+    const scrollTop = useRef(0);
+
+    const hasDragged = useRef(false);
+
+    function handleMouseDown(e) {
+        isDragging.current = true;
+        hasDragged.current = false;
+
+        startX.current = e.clientX;
+        startY.current = e.clientY;
+
+        scrollLeft.current = mapRef.current.scrollLeft;
+        scrollTop.current = mapRef.current.scrollTop;
+    }
+
+    function handleMouseMove(e) {
+        if (!isDragging.current) return;
+
+        const dx = e.clientX - startX.current;
+        const dy = e.clientY - startY.current;
+
+        if (!hasDragged.current) {
+            if (Math.abs(dx) > DRAG_THRESHOLD || Math.abs(dy) > DRAG_THRESHOLD) {
+                hasDragged.current = true;
+            }
+        }
+
+        mapRef.current.scrollLeft = scrollLeft.current - dx;
+        mapRef.current.scrollTop = scrollTop.current - dy;
+    }
+
+    function handleMouseUp() {
+        isDragging.current = false;
+    }
+
+    function handleClickCapture(e) {
+        if (hasDragged.current) {
+
+            e.stopPropagation();
+            e.preventDefault();
+            hasDragged.current = false;
+        }
+    }
 
     return (
         <div className="col-md-9 text-center">
-            <div className="grid">
-                {gameState.map.tiles.map((row, y) => (
-                    <div key={y} className='grid-row'>
-                        {row.map((tile, x) => {
-                            const unitOnTile = gameState.units.find(u => u.x === x && u.y === y);
-
-                            const depositOnTile = gameState.map.deposits?.[y]?.[x];
-                            const isReachable = isTileReachable(x, y);
-                            const isInMiningRange = isTileInMiningRange(x, y);
-
-                            // Costruiamo un testo dinamico per il tooltip nativo del browser
-                            let tileTooltip = `Coordinate: ${x},${y} (${tile.terrain})`;
-                            if (depositOnTile) tileTooltip += `\nRisorsa: ${depositOnTile.resourceType} (${depositOnTile.amount})`;
-                            if (unitOnTile) tileTooltip += `\nUnità ID: ${unitOnTile.id} (HP: ${unitOnTile.hp})`;
-
-                            return (
-                                <div
-                                    key={`${y}-${x}`}
-                                    className={`tile ${tile.terrain.toLowerCase()} ${isReachable ? 'tile-highlight' : ''}${isInMiningRange ? 'tile-mining-highlight' : ''}`}
-                                    onClick={() => handleTileClick(x, y, unitOnTile)}
-                                    title={tileTooltip} // Tooltip magico che risolve il problema dello spazio per i testi
-                                >
-                                    {/* Immagine del Cristallo centrata */}
-                                    {depositOnTile && (
-                                        <div className="tile-deposit">
-                                            <img
-                                                src={RESOURCE_IMAGES[depositOnTile.resourceType]}
-                                                alt={depositOnTile.resourceType}
-                                            />
-                                        </div>
-                                    )}
-
-                                    {/* Icona/Immagine dell'Unità centrata (sovrapposta al cristallo) "👤" "🧙"<img clas src={warriorImg} alt="" />*/}
-                                    <UnitInMap unitOnTile={unitOnTile} />
-                                </div>
-                            );
-                        })}
-                    </div>
-                ))}
+            <div
+                ref={mapRef}
+                className="map-container"
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseUp}
+                onClickCapture={handleClickCapture}>
+                <div className="grid">
+                    {gameState.map.tiles.map((row, y) => (
+                        <div key={y} className='grid-row'>
+                            {row.map((tile, x) => (
+                                <TileOnMap key={`${y}-${x}`} tile={tile} x={x} row={row} y={y} />
+                            ))}
+                        </div>
+                    ))}
+                </div>
             </div>
+
         </div>
     )
 }
