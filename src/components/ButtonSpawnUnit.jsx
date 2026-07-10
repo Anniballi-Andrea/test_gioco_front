@@ -5,17 +5,17 @@ export default function ButtonSpawnUnit({ current, cost, color, img, label, reso
     const {
         gameState,
         setSelectedUnit,
-        currentAction,
-        setCurrentAction,
+        spawnUnitType,
+        startSpawn
     } = useGame()
 
     return (
         <button
-            className={`btn w-100 my-1 ${currentAction === `${current}` ? 'btn-warning' : 'btn-outline-dark'}`}
+            className={`btn w-100 my-1 ${spawnUnitType === `${current}` ? 'btn-warning' : 'btn-outline-dark'}`}
             disabled={gameState.resources[resource] < cost}
             onClick={() => {
-                setCurrentAction(current);
-                setSelectedUnit(null); // Pulisce la selezione se decido di spawnare
+                startSpawn(current);
+                setSelectedUnit(null);
             }}
         >
             <div className="d-flex justify-content-between align-items-center">

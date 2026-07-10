@@ -12,6 +12,7 @@ export function GameProvider({ children }) {
     const [selectedUnit, setSelectedUnit] = useState(null);
     const [currentAction, setCurrentAction] = useState(null);
     const [mapOnPortal, setMapOnPortal] = useState(false);
+    const [spawnUnitType, setSpawnUnitType] = useState(null);
 
     const api = "http://localhost:8080/api/game"
 
@@ -28,7 +29,35 @@ export function GameProvider({ children }) {
             .catch(err => console.error("errore di avvio", err));
     }
 
+    function startSpawn(unitType) {
+
+        setSpawnUnitType(unitType);
+    }
+
+    function spawnUnit(unitType, x, y) {
+        axios
+            .post(`${api}/units`, {
+                type: unitType,
+                x,
+                y
+            })
+            .then(res => {
+                setGameState(res.data);
+                setSpawnUnitType(null);
+            })
+            .catch(err => {
+                alert(err.response.data);
+            });
+    }
+
     function handleTileClick(x, y, unitOnTile) {
+
+
+        if (spawnUnitType !== null) {
+            spawnUnit(spawnUnitType, x, y);
+            return;
+        }
+
         if (currentAction === 'MINING') {
             if (isTileInMiningRange(x, y) && hasValidDeposit(x, y)) {
                 axios
@@ -46,41 +75,6 @@ export function GameProvider({ children }) {
             return;
         }
 
-        if (currentAction === `SPAWN_WARRIOR`) {
-            axios
-                .post(`${api}/units`, { type: `WARRIOR`, x, y })
-                .then(res => {
-                    setGameState(res.data);
-                    setCurrentAction(null);
-                })
-                .catch(err => alert("Impossibile spwnare l'unità qui", err));
-            return;
-        }
-
-
-        if (currentAction === `SPAWN_WIZARD`) {
-            axios
-                .post(`${api}/units`, { type: `WIZARD`, x, y })
-                .then(res => {
-                    console.log(res.data.units);
-                    setGameState(res.data);
-                    setCurrentAction(null);
-                })
-                .catch(err => alert("Impossibile spwnare l'unità qui", err));
-            return;
-        }
-
-        if (currentAction === "SPAWN_ARCHER") {
-            axios
-                .post(`${api}/units`, { type: `ARCHER`, x, y })
-                .then(res => {
-                    console.log(res.data.units);
-                    setGameState(res.data);
-                    setCurrentAction(null);
-                })
-                .catch(err => alert("Impossibile spwnare l'unità qui", err));
-            return;
-        }
 
         if (unitOnTile) {
             setSelectedUnit(unitOnTile);
@@ -198,7 +192,10 @@ export function GameProvider({ children }) {
                 isTileInMiningRange,
                 handleEndTurn,
                 mapRef,
-                setMapOnPortal
+                setMapOnPortal,
+                startSpawn,
+                setSpawnUnitType,
+                spawnUnitType
             }}
         >
             {children}
