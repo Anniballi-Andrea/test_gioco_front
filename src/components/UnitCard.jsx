@@ -27,7 +27,7 @@ export default function UntiCard() {
                     <p className="mb-1"><strong>HP:</strong> {selectedUnit.hp} / {selectedUnit.maxHp}</p>
                     <p className="mb-1"><strong>Attacco:</strong> {selectedUnit.attack} </p>
                     <p className="mb-1"><strong>Difesa:</strong> {selectedUnit.defense} </p>
-                    <p className="mb-1"><strong>Movimento Max:</strong> {selectedUnit.movement}</p>
+                    <p className="mb-1"><strong>Movimento:</strong> {`${selectedUnit.remainingMovement}/${selectedUnit.movement}`}</p>
 
                     {
                         console.log(selectedUnit)

@@ -44,6 +44,12 @@ export default function TileOnMap({ tile, x, y }) {
         GREEN_CRYSTAL: "Cristallo Verde"
     };
 
+    const UNIT = {
+        WARRIOR: "Guerriero",
+        WIZARD: "Mago",
+        ARCHER: "Arciere"
+    }
+
     const unitOnTile = gameState.units.find(u => u.x === x && u.y === y);
     const portalOnTile = gameState.portal?.x == x && gameState.portal?.y == y ? gameState.portal : null;
     const monsterOnTile = gameState.monsters.find(m => m.x === x && m.y === y);
@@ -65,10 +71,11 @@ export default function TileOnMap({ tile, x, y }) {
     const terrainLabel = TERRAIN_LABELS[tile.terrain] ?? tile.terrain;
     const monsterLabel = MONSTER[monsterOnTile?.type] ?? monsterOnTile?.type;
     const depositLabel = RESOURCE_LABELS[depositOnTile?.resourceType] ?? depositOnTile?.resourceType;
+    const unitLabel = UNIT[unitOnTile?.type] ?? unitOnTile?.type;
 
     let tileTooltip = `${terrainLabel}  (${x},${y}) `;
     if (depositOnTile) tileTooltip += `\n ${depositLabel} (${depositOnTile.amount})`;
-    if (unitOnTile) tileTooltip += `\n ${unitOnTile.id} (HP: ${unitOnTile.hp})`;
+    if (unitOnTile) tileTooltip += `\n${unitLabel} (HP: ${unitOnTile.hp})`;
     if (portalOnTile) tileTooltip += ` \nPortale (HP: ${gameState.portal.hp})`;
     if (monsterOnTile) tileTooltip += ` \n${monsterLabel} (HP: ${monsterOnTile.hp})`;
 
