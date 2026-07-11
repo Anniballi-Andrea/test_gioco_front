@@ -116,6 +116,22 @@
   pointer-events: none;
 }
 
+.tile.tile-spawn-highlight::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(16, 185, 129, 0.35);
+  /* Verde smeraldo semi-trasparente */
+  box-shadow: inset 0 0 0 1.5px #10b981;
+  /* Bordo verde acceso */
+  z-index: 3;
+  /* Allineato agli altri overlay di selezione */
+  pointer-events: none;
+}
+
 .grass {
   background-image: url(./assets/img/tyles/grass.png);
 }

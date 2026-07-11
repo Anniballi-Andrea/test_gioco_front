@@ -10,12 +10,12 @@ export default function UnitInMap({ unitOnTile }) {
             {unitOnTile && (
                 <div className="tile-unit">
 
-                    {unitOnTile.type === "WARRIOR" && <img clas src={warriorImg} alt="👤" />
+                    {unitOnTile.type === "WARRIOR" && <img src={warriorImg} alt="👤" />
                     }
-                    {unitOnTile.type === "WIZARD" && <img clas src={wizardImg} alt="🧙" />
+                    {unitOnTile.type === "WIZARD" && <img src={wizardImg} alt="🧙" />
                     }
                     {
-                        unitOnTile.type === "ARCHER" && <img clas src={archerImg} alt="" />
+                        unitOnTile.type === "ARCHER" && <img src={archerImg} alt="" />
                     }
                 </div>
 
