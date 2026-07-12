@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import MapPage from './pages/MapPage';
 import GamePage from './pages/GamePage';
 import { GameProvider } from './context/GameContext';
+import Layout from './layout/Layout';
 
 
 
@@ -11,8 +12,10 @@ function App() {
     <GameProvider>
       <BrowserRouter>
         <Routes>
-          <Route path='/' element={<MapPage />} />
-          <Route path="/game" element={<GamePage />} />
+          <Route element={<Layout />}>
+            <Route path='/' element={<MapPage />} />
+            <Route path="/game" element={<GamePage />} />
+          </Route>
         </Routes>
       </BrowserRouter>
     </GameProvider>

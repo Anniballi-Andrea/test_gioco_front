@@ -3,12 +3,9 @@ import { useState } from "react";
 
 export default function MapPage() {
 
-    const [gameStart, setGameStart] = useState(null);
-    const [selectedUnit, setSelectedUnit] = useState(null);
-    const [currentAction, setCurrentAction] = useState(null);
+
     const [mapGrid, setMapGrid] = useState(null);
 
-    const API_URL = "http://localhost:8080/api/game/"
 
     function getMap() {
         axios

@@ -41,6 +41,14 @@ export default function UntiCard() {
                         {currentAction === 'MINING' ? 'Seleziona Deposito...' : '⛏️ Estrai Risorsa'}
                     </button>
 
+                    <button
+                        className={`btn w-100 mt-2 ${currentAction === 'ATTACK' ? 'btn-warning' : 'btn-outline-primary'}`}
+                        disabled={selectedUnit.hasExtracted || selectedUnit.hasAttacked}
+                        onClick={() => alert("Funzione di attacco non implementata")}
+                    >
+                        {currentAction === 'ATTACK' ? 'Seleziona Nemico...' : 'Attacca'}
+                    </button>
+
                     <button className="btn btn-sm btn-secondary w-100 mt-2" onClick={() => setSelectedUnit(null)}>
                         Deseleziona
                     </button>
