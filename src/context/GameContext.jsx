@@ -44,9 +44,12 @@ export function GameProvider({ children }) {
             .then(res => {
                 setGameState(res.data);
                 setSpawnUnitType(null);
+                setCurrentAction(null)
             })
             .catch(err => {
                 alert(err.response.data);
+                setSpawnUnitType(null);
+                setCurrentAction(null)
             });
     }
 
