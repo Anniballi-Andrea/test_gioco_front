@@ -21,6 +21,7 @@ export default function TileOnMap({ tile, x, y }) {
         handleTileClick,
         isTileReachable,
         isTileInMiningRange,
+        isTileInAttackRange,
         spawnUnitType
     } = useGame();
 
@@ -59,6 +60,7 @@ export default function TileOnMap({ tile, x, y }) {
     const depositOnTile = gameState.map.deposits?.[y]?.[x];
     const isReachable = isTileReachable(x, y);
     const isInMiningRange = isTileInMiningRange(x, y);
+    const isInAttackRange = isTileInAttackRange(x, y);
 
     const portal = gameState.portal;
     const isAroundPortal = portal
@@ -83,7 +85,7 @@ export default function TileOnMap({ tile, x, y }) {
     return (
         <div
             key={`${y}-${x}`}
-            className={`tile ${tile.terrain.toLowerCase()} ${isReachable ? 'tile-highlight' : ''} ${isInMiningRange ? 'tile-mining-highlight' : ''} ${isSpawnValid ? 'tile-spawn-highlight' : ''}`}
+            className={`tile ${tile.terrain.toLowerCase()} ${isReachable ? 'tile-highlight' : ''} ${isInMiningRange ? 'tile-mining-highlight' : ''} ${isSpawnValid ? 'tile-spawn-highlight' : ''} ${isInAttackRange ? 'tile-attack-highlight' : ''}`}
             onClick={() => handleTileClick(x, y, unitOnTile)}
             title={tileTooltip} // Tooltip magico che risolve il problema dello spazio per i testi
         >

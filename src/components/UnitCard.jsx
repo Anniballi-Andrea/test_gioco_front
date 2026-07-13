@@ -6,6 +6,7 @@ export default function UntiCard() {
         setSelectedUnit,
         currentAction,
         handleStartMining,
+        handleStartAttack
     } = useGame()
 
 
@@ -42,12 +43,14 @@ export default function UntiCard() {
                     </button>
 
                     <button
-                        className={`btn w-100 mt-2 ${currentAction === 'ATTACK' ? 'btn-warning' : 'btn-outline-primary'}`}
+                        className={`btn w-100 mt-2 ${currentAction === 'ATTACK' ? 'btn-danger' : 'btn-outline-danger'}`}
                         disabled={selectedUnit.hasExtracted || selectedUnit.hasAttacked}
-                        onClick={() => alert("Funzione di attacco non implementata")}
+                        onClick={handleStartAttack}
                     >
-                        {currentAction === 'ATTACK' ? 'Seleziona Nemico...' : 'Attacca'}
+                        {currentAction === 'ATTACK' ? 'Seleziona Bersaglio...' : '⚔️ Attacca Mostro'}
                     </button>
+
+
 
                     <button className="btn btn-sm btn-secondary w-100 mt-2" onClick={() => setSelectedUnit(null)}>
                         Deseleziona

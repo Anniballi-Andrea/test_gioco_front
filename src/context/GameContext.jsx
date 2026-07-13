@@ -75,6 +75,31 @@ export function GameProvider({ children }) {
             return;
         }
 
+        if (currentAction === 'ATTACK') {
+            const targetMonster = gameState?.monsters?.find(m => m.x === x && m.y === y);
+
+            if (targetMonster && isTileInAttackRange(x, y)) {
+                axios
+                    .post(`${api}/attack`, {
+                        unitId: selectedUnit.id,
+                        monsterId: targetMonster.id
+                    })
+                    .then(res => {
+                        setGameState(res.data);
+                        setSelectedUnit(null);
+                        setCurrentAction(null);
+                    })
+                    .catch(err => {
+                        alert(err.response?.data || "Impossibile attaccare.");
+                        setCurrentAction(null);
+                    });
+            } else {
+                alert("Nessun mostro presente in questa casella o fuori portata.");
+                setCurrentAction(null);
+            }
+            return;
+        }
+
 
         if (unitOnTile) {
             setSelectedUnit(unitOnTile);
@@ -109,7 +134,7 @@ export function GameProvider({ children }) {
         }
     }
     function isTileReachable(x, y) {
-        if (!selectedUnit || selectedUnit.remainingMovement <= 0 || currentAction === 'MINING') return false;
+        if (!selectedUnit || selectedUnit.remainingMovement <= 0 || currentAction !== null) return false;
 
         const dx = x - selectedUnit.x;
         const dy = y - selectedUnit.y;
@@ -131,10 +156,30 @@ export function GameProvider({ children }) {
         setCurrentAction('MINING');
     }
 
+    function handleStartAttack() {
+        if (!selectedUnit) return;
+
+        if (selectedUnit.hasAttacked || selectedUnit.hasExtracted) {
+            alert("L'unità ha già eseguito un'azione in questo turno.");
+            return;
+        }
+        setCurrentAction('ATTACK');
+    }
+
+    function isTileInAttackRange(x, y) {
+        if (!selectedUnit || currentAction !== 'ATTACK') return false;
+
+
+        const dx = Math.abs(x - selectedUnit.x);
+        const dy = Math.abs(y - selectedUnit.y);
+
+        return Math.max(dx, dy) <= selectedUnit.attackRange;
+    }
+
     function isTileInMiningRange(x, y) {
         if (!selectedUnit || currentAction !== 'MINING') return false;
 
-        // Distanza massima di 1 casella in ogni direzione (orizzontale, verticale, diagonale)
+
         const dx = Math.abs(x - selectedUnit.x);
         const dy = Math.abs(y - selectedUnit.y);
 
@@ -195,7 +240,9 @@ export function GameProvider({ children }) {
                 setMapOnPortal,
                 startSpawn,
                 setSpawnUnitType,
-                spawnUnitType
+                spawnUnitType,
+                handleStartAttack,
+                isTileInAttackRange,
             }}
         >
             {children}
