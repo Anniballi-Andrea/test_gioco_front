@@ -209,7 +209,7 @@ export function GameProvider({ children }) {
         if (!mapRef.current) return;
         if (!gameState.portal) return;
 
-        const TILE_SIZE = 32;
+        const TILE_SIZE = 48;
         const container = mapRef.current;
 
         const portalPixelX = gameState.portal.x * TILE_SIZE;

@@ -1,6 +1,6 @@
-import wolfImg from "../assets/img/entity/Wolf.png"
-import goblinImg from "../assets/img/entity/Goblin.png"
-import snakeImg from "../assets/img/entity/Snake.png"
+import wolfImg from "../assets/img/entity/Wolf2.png"
+import goblinImg from "../assets/img/entity/Goblin2.png"
+import snakeImg from "../assets/img/entity/Snake2.png"
 
 export default function MonsterInMap({ monster }) {
 
