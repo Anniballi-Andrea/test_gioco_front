@@ -132,6 +132,25 @@
   pointer-events: none;
 }
 
+.tile-attack-highlight {
+  position: relative;
+}
+
+.tile-attack-highlight::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(220, 53, 69, 0.25);
+  /* Rosso semi-trasparente (Bootstrap danger) */
+  border: 2px solid #dc3545;
+  pointer-events: none;
+  /* Evita che l'overlay blocchi il click sul tile */
+  z-index: 1;
+}
+
 .grass {
   background-image: url(./assets/img/tyles/grass.png);
 }
