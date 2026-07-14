@@ -1,6 +1,5 @@
-import { useGame } from "../context/GameContext";
 
-
+import MiniMap from "./MiniMap";
 import PlayerResources from "./PlayerResources";
 import TurnManager from "./TurnManager";
 import UntiCard from "./UnitCard";
@@ -14,6 +13,7 @@ export default function Sidebar() {
 
         <div className="col-md-3 bg-light p-3 border rounded">
             <h4>Pannello di Gioco</h4>
+            <MiniMap />
             <TurnManager />
             <PlayerResources />
             <hr />

@@ -1,0 +1,196 @@
+import { useRef } from "react";
+import { useGame } from "../context/GameContext"
+import { useEffect } from "react";
+import { useState } from "react";
+
+export default function MiniMap() {
+
+    const { gameState, mapRef } = useGame();
+    const canvasRef = useRef(null);
+
+    const [viewportState, setViewportState] = useState({
+        scrollLeft: 0,
+        scrollTop: 0,
+        clientWidth: 0,
+        clientHeight: 0
+    });
+
+    const MINIMAP_TILE_SIZE = 4;
+    const MAP_TILE_SIZE = 48;
+
+    const width = gameState.map.width * MINIMAP_TILE_SIZE;
+    const height = gameState.map.height * MINIMAP_TILE_SIZE;
+
+    useEffect(() => {
+        let cleanupTracking = null;
+        let intervalId = null;
+
+        // Funzione che attiva i listener di scorrimento una volta che la mappa è nel DOM
+        const setupViewportTracking = (container) => {
+            const updateViewport = () => {
+                setViewportState({
+                    scrollLeft: container.scrollLeft,
+                    scrollTop: container.scrollTop,
+                    clientWidth: container.clientWidth,
+                    clientHeight: container.clientHeight
+                });
+            };
+
+            updateViewport();
+
+            container.addEventListener('scroll', updateViewport);
+            window.addEventListener('resize', updateViewport);
+
+            const resizeObserver = new ResizeObserver(updateViewport);
+            resizeObserver.observe(container);
+
+            // Restituisce la funzione di pulizia specifica
+            cleanupTracking = () => {
+                container.removeEventListener('scroll', updateViewport);
+                window.removeEventListener('resize', updateViewport);
+                resizeObserver.disconnect();
+            };
+        };
+        if (mapRef.current) {
+            setupViewportTracking(mapRef.current);
+        } else {
+            // 2. Se non è ancora pronto (es. la Sidebar monta prima della Mappa), controlla ogni 100ms
+            intervalId = setInterval(() => {
+                if (mapRef.current) {
+                    clearInterval(intervalId); // Ferma subito il timer
+                    setupViewportTracking(mapRef.current); // Attiva i listener reali
+                }
+            }, 100);
+        }
+
+        // Pulizia totale allo smontaggio del componente per evitare memory leak
+        return () => {
+            if (cleanupTracking) cleanupTracking();
+            if (intervalId) clearInterval(intervalId);
+        };
+    }, [mapRef, gameState]);
+
+    useEffect(() => {
+        if (!canvasRef.current || !gameState) return;
+        const ctx = canvasRef.current.getContext(`2d`);
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let y = 0; y < gameState.map.height; y++) {
+            for (let x = 0; x < gameState.map.width; x++) {
+
+                const tile = gameState.map.tiles?.[y]?.[x];
+
+                let terrainColor = '#111';
+
+                if (tile && tile.terrain) {
+                    switch (tile.terrain) {
+                        case 'GRASS':
+                            terrainColor = '#90ee90'; // Verde chiaro
+                            break;
+                        case 'FOREST':
+                            terrainColor = '#1e5631'; // Verde scuro
+                            break;
+                        case 'MOUNTAIN':
+                            terrainColor = '#7b7d7d'; // Grigio
+                            break;
+                        case 'HILL':
+                            terrainColor = '#8b4513'; // Marrone
+                            break;
+                        case 'WATER':
+                            terrainColor = '#1b4f72'; // Blu scuro (scuro per non confondersi con le unità)
+                            break;
+                        default:
+                            terrainColor = '#2c3e50';
+                    }
+                }
+
+                ctx.fillStyle = terrainColor;
+                ctx.fillRect(x * MINIMAP_TILE_SIZE, y * MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE);
+
+                const deposit = gameState.map.deposits?.[y]?.[x];
+                if (deposit && deposit.resourceType) {
+                    let depositColor = null;
+                    switch (deposit.resourceType) {
+                        case 'BLUE_CRYSTAL':
+                            depositColor = '#00ffff'; // Cyan brillante
+                            break;
+                        case 'RED_CRYSTAL':
+                            depositColor = '#ff00ff'; // Magenta (evita confusione con i mostri rossi)
+                            break;
+                        case 'GREEN_CRYSTAL':
+                            depositColor = '#39ff14'; // Verde Neon (si distingue da Grass/Forest)
+                            break;
+                    }
+                    if (depositColor) {
+                        ctx.fillStyle = depositColor;
+                        ctx.fillRect(x * MINIMAP_TILE_SIZE, y * MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE);
+                    }
+                }
+            }
+        }
+
+        if (gameState.portal) {
+            ctx.fillStyle = '#9b59b6';
+            ctx.fillRect(gameState.portal.x * MINIMAP_TILE_SIZE, gameState.portal.y * MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE);
+        }
+
+        if (gameState.units) {
+            ctx.fillStyle = '#3498db';
+            gameState.units.forEach(unit => {
+                ctx.fillRect(unit.x * MINIMAP_TILE_SIZE, unit.y * MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE);
+            });
+        }
+
+        if (gameState.monsters) {
+            ctx.fillStyle = '#e74c3c';
+            gameState.monsters.forEach(monster => {
+                ctx.fillRect(monster.x * MINIMAP_TILE_SIZE, monster.y * MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE);
+            });
+        }
+        if (viewportState.clientWidth > 0 && viewportState.clientHeight > 0) {
+            const viewportX = (viewportState.scrollLeft / MAP_TILE_SIZE) * MINIMAP_TILE_SIZE;
+            const viewportY = (viewportState.scrollTop / MAP_TILE_SIZE) * MINIMAP_TILE_SIZE;
+            const viewportW = (viewportState.clientWidth / MAP_TILE_SIZE) * MINIMAP_TILE_SIZE;
+            const viewportH = (viewportState.clientHeight / MAP_TILE_SIZE) * MINIMAP_TILE_SIZE;
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(viewportX, viewportY, viewportW, viewportH);
+        }
+
+    }, [gameState, width, height, viewportState]);
+
+    const handleMinimapClick = (e) => {
+        if (!mapRef.current) return;
+
+        const rect = canvasRef.current.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        const gridX = Math.floor(clickX / MINIMAP_TILE_SIZE);
+        const gridY = Math.floor(clickY / MINIMAP_TILE_SIZE);
+
+        const pixelX = gridX * MAP_TILE_SIZE;
+        const pixelY = gridY * MAP_TILE_SIZE;
+
+        const container = mapRef.current;
+
+        container.scrollLeft = pixelX - container.clientWidth / 2 + MAP_TILE_SIZE / 2;
+        container.scrollTop = pixelY - container.clientHeight / 2 + MAP_TILE_SIZE / 2;
+    };
+
+
+
+    return (
+        <div className="miniMap">
+            <canvas
+                ref={canvasRef}
+                width={width}
+                height={height}
+                onClick={handleMinimapClick}
+                style={{ cursor: 'crosshair', display: 'block' }}
+            />
+        </div>
+    );
+}

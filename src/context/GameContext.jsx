@@ -53,6 +53,72 @@ export function GameProvider({ children }) {
             });
     }
 
+    function executeMining(x, y) {
+        if (isTileInMiningRange(x, y) && hasValidDeposit(x, y)) {
+            axios
+                .post(`${api}/extract`, { unitId: selectedUnit.id, targetX: x, targetY: y })
+                .then(res => {
+                    setGameState(res.data);
+                    setSelectedUnit(null);
+                    setCurrentAction(null);
+                })
+                .catch(err => alert("Impossibile estrarre."));
+        } else {
+            alert("Questa casella non contiene un deposito valido o è fuori portata.");
+            setCurrentAction(null);
+        }
+    }
+
+    function executeAttack(x, y) {
+        const targetMonster = gameState?.monsters?.find(m => m.x === x && m.y === y);
+
+        if (targetMonster && isTileInAttackRange(x, y)) {
+            axios
+                .post(`${api}/attack`, {
+                    unitId: selectedUnit.id,
+                    monsterId: targetMonster.id
+                })
+                .then(res => {
+                    setGameState(res.data);
+                    setSelectedUnit(null);
+                    setCurrentAction(null);
+                })
+                .catch(err => {
+                    alert(err.response?.data || "Impossibile attaccare.");
+                    setCurrentAction(null);
+                });
+        } else {
+            alert("Nessun mostro presente in questa casella o fuori portata.");
+            setCurrentAction(null);
+        }
+    }
+
+    function executeMovement(x, y) {
+        if (selectedUnit.remainingMovement <= 0) {
+            alert("Movimento terminato");
+            setSelectedUnit(null);
+            return;
+        }
+
+        const dx = x - selectedUnit.x;
+        const dy = y - selectedUnit.y;
+        const distance = (dx * dx) + (dy * dy);
+        const maxMovement = selectedUnit.remainingMovement * selectedUnit.remainingMovement;
+
+        if (distance <= maxMovement) {
+            axios
+                .post(`${api}/move`, { unitId: selectedUnit.id, x, y })
+                .then(res => {
+                    setGameState(res.data);
+                    setSelectedUnit(null);
+                })
+                .catch(err => alert("Movimento rifiutato dal server."));
+        } else {
+            alert("Casella fuori dalla portata.");
+        }
+    }
+
+
     function handleTileClick(x, y, unitOnTile) {
 
 
@@ -62,47 +128,13 @@ export function GameProvider({ children }) {
         }
 
         if (currentAction === 'MINING') {
-            if (isTileInMiningRange(x, y) && hasValidDeposit(x, y)) {
-                axios
-                    .post(`${api}/extract`, { unitId: selectedUnit.id, targetX: x, targetY: y })
-                    .then(res => {
-                        setGameState(res.data);
-                        setSelectedUnit(null);
-                        setCurrentAction(null);
-                    })
-                    .catch(err => alert("Impossibile estrarre."));
-            } else {
-                alert("Questa casella non contiene un deposito valido o è fuori portata.")
-                setCurrentAction(null);
-            }
-            return;
+            executeMining(x, y);
         }
 
         if (currentAction === 'ATTACK') {
-            const targetMonster = gameState?.monsters?.find(m => m.x === x && m.y === y);
-
-            if (targetMonster && isTileInAttackRange(x, y)) {
-                axios
-                    .post(`${api}/attack`, {
-                        unitId: selectedUnit.id,
-                        monsterId: targetMonster.id
-                    })
-                    .then(res => {
-                        setGameState(res.data);
-                        setSelectedUnit(null);
-                        setCurrentAction(null);
-                    })
-                    .catch(err => {
-                        alert(err.response?.data || "Impossibile attaccare.");
-                        setCurrentAction(null);
-                    });
-            } else {
-                alert("Nessun mostro presente in questa casella o fuori portata.");
-                setCurrentAction(null);
-            }
+            executeAttack(x, y);
             return;
         }
-
 
         if (unitOnTile) {
             setSelectedUnit(unitOnTile);
@@ -110,32 +142,12 @@ export function GameProvider({ children }) {
         }
 
         if (selectedUnit && !unitOnTile) {
-            if (selectedUnit.remainingMovement <= 0) {
-                alert("Movimento terminato");
-                setSelectedUnit(null);
-                return;
-            }
-
-            const dx = x - selectedUnit.x;
-            const dy = y - selectedUnit.y;
-            const distance = (dx * dx) + (dy * dy);
-            const maxMovement = selectedUnit.remainingMovement * selectedUnit.remainingMovement;
-
-            if (distance <= maxMovement) {
-                axios
-                    .post(`${api}/move`, { unitId: selectedUnit.id, x, y })
-                    .then(res => {
-                        setGameState(res.data);
-                        setSelectedUnit(null);
-                    })
-                    .catch(err => alert("Movimento rifiutato dal server."));
-            } else {
-                alert("Casella fuori dalla portata.");
-            }
-
-
+            executeMovement(x, y);
         }
+
+
     }
+
     function isTileReachable(x, y) {
         if (!selectedUnit || selectedUnit.remainingMovement <= 0 || currentAction !== null) return false;
 
@@ -176,7 +188,9 @@ export function GameProvider({ children }) {
         const dx = Math.abs(x - selectedUnit.x);
         const dy = Math.abs(y - selectedUnit.y);
 
-        return Math.max(dx, dy) <= selectedUnit.attackRange;
+        const targetRange = selectedUnit.attackRange ?? selectedUnit.attack_range ?? selectedUnit.range ?? 0;
+
+        return Math.max(dx, dy) <= targetRange;
     }
 
     function isTileInMiningRange(x, y) {

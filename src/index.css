@@ -124,14 +124,23 @@
   right: 0;
   bottom: 0;
   background-color: rgba(16, 185, 129, 0.35);
-  /* Verde smeraldo semi-trasparente */
   box-shadow: inset 0 0 0 1.5px #10b981;
-  /* Bordo verde acceso */
   z-index: 3;
-  /* Allineato agli altri overlay di selezione */
   pointer-events: none;
 }
 
+.tile.tile-attack-highlight::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(220, 38, 38, 0.4);
+  box-shadow: inset 0 0 0 1.5px #dc2626;
+  z-index: 3;
+  pointer-events: none;
+}
 
 
 .grass {
@@ -165,4 +174,13 @@
   background-color: rgba(255, 235, 59, 0.4);
   box-shadow: inset 0 0 0 1.5px #fbc02d;
   pointer-events: none;
+}
+
+.miniMap {
+  display: block;
+  margin: 0 auto 15px auto;
+  width: fit-content;
+  border: 2px solid #2c3e50;
+  background-color: black;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }

@@ -1,10 +1,7 @@
 import { useRef } from "react";
 import { useGame } from "../context/GameContext";
 
-
 import TileOnMap from "./TileOnMap";
-
-
 
 const DRAG_THRESHOLD = 6;
 
@@ -66,7 +63,7 @@ export default function GameMap() {
 
 
     return (
-        <div className="col-md-9 text-center">
+        <div className="col-md-9 text-center" style={{ position: 'relative' }}>
             <div
                 ref={mapRef}
                 className="map-container"
