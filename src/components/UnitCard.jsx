@@ -24,11 +24,32 @@ export default function UntiCard() {
             {selectedUnit && (
                 <div className="mt-4 p-2 bg-white border rounded">
                     <h5>Statistiche Unità</h5>
-                    <p className="mb-1"><strong>{unitLabel}</strong></p>
-                    <p className="mb-1"><strong>HP:</strong> {selectedUnit.hp} / {selectedUnit.maxHp}</p>
-                    <p className="mb-1"><strong>Attacco:</strong> {selectedUnit.attack} </p>
-                    <p className="mb-1"><strong>Difesa:</strong> {selectedUnit.defense} </p>
-                    <p className="mb-1"><strong>Movimento:</strong> {`${selectedUnit.remainingMovement}/${selectedUnit.movement}`}</p>
+                    <div className="row row-cols-3">
+                        <div className="col">
+                            <p className="mb-1"><strong>{unitLabel}</strong></p>
+                        </div>
+                        <div className="col">
+                            <p className="mb-1"><strong>HP:</strong> {selectedUnit.hp} / {selectedUnit.maxHp}</p>
+                        </div>
+                        <div className="col">
+                            <p className="mb-1"><strong>Movimento:</strong> {`${selectedUnit.remainingMovement}/${selectedUnit.movement}`}</p>
+
+                        </div>
+                        <div className="col">
+                            <p className="mb-1"><strong>Difesa:</strong> {selectedUnit.defense} </p>
+                        </div>
+                        <div className="col">
+                            <p className="mb-1"><strong>Attacco:</strong> {selectedUnit.attack} </p>
+                        </div>
+                        <div className="col">
+                            <p className="mb-1"><strong>Range:</strong> {selectedUnit.attackRange} </p>
+                        </div>
+                    </div>
+
+
+
+
+
 
                     {
                         console.log(selectedUnit)

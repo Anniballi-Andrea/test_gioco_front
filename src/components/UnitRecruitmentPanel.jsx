@@ -6,13 +6,29 @@ import ButtonSpawnUnit from "./ButtonSpawnUnit";
 import warriorImg from "../assets/img/entity/warrior.png"
 import wizardImg from "../assets/img/entity/wizard.png"
 import archerImg from "../assets/img/entity/archer.png"
+import { useGame } from "../context/GameContext";
 
 
 export default function UnitRecruitmentPanel() {
 
+
+    const { isPortalSelected, setIsPortalSelected } = useGame();
+
+    if (!isPortalSelected) {
+        return null;
+    }
+
     return (
         <>
-            <h5>Unità Disponibili</h5>
+            <div className="d-flex justify-content-between align-items-center mb-3">
+                <h5 className="mb-0">Unità Disponibili</h5>
+                <button
+                    className="btn btn-sm btn-outline-secondary"
+                    onClick={() => setIsPortalSelected(false)}
+                >
+                    Chiudi
+                </button>
+            </div>
             <div className="row row-cols-3">
                 <div className="col">
                     <ButtonSpawnUnit current={"WARRIOR"} cost={25} color={"danger"} img={redCrystalImg} unit={warriorImg} resource={"RED_CRYSTAL"} />

@@ -14,6 +14,8 @@ export function GameProvider({ children }) {
     const [mapOnPortal, setMapOnPortal] = useState(false);
     const [spawnUnitType, setSpawnUnitType] = useState(null);
 
+    const [isPortalSelected, setIsPortalSelected] = useState(false);
+
     const api = "http://localhost:8080/api/game"
 
     function handleStartGame() {
@@ -44,13 +46,16 @@ export function GameProvider({ children }) {
             .then(res => {
                 setGameState(res.data);
                 setSpawnUnitType(null);
-                setCurrentAction(null)
+                setCurrentAction(null);
+
             })
             .catch(err => {
                 alert(err.response.data);
                 setSpawnUnitType(null);
-                setCurrentAction(null)
+                setCurrentAction(null);
+                setIsPortalSelected(false);
             });
+
     }
 
     function executeMining(x, y) {
@@ -129,6 +134,7 @@ export function GameProvider({ children }) {
 
         if (currentAction === 'MINING') {
             executeMining(x, y);
+            return;
         }
 
         if (currentAction === 'ATTACK') {
@@ -138,14 +144,24 @@ export function GameProvider({ children }) {
 
         if (unitOnTile) {
             setSelectedUnit(unitOnTile);
+            setIsPortalSelected(false);
+            return;
+        }
+
+        const isPortal = gameState?.portal && x === gameState.portal.x && y === gameState.portal.y;
+        if (isPortal) {
+            setIsPortalSelected(true);
+            setSelectedUnit(null); // Pulisce l'unità selezionata per evitare sovrapposizioni grafiche
+            setCurrentAction(null);
             return;
         }
 
         if (selectedUnit && !unitOnTile) {
             executeMovement(x, y);
+            return;
         }
 
-
+        setIsPortalSelected(false);
     }
 
     function isTileReachable(x, y) {
@@ -260,6 +276,8 @@ export function GameProvider({ children }) {
                 spawnUnitType,
                 handleStartAttack,
                 isTileInAttackRange,
+                isPortalSelected,
+                setIsPortalSelected,
             }}
         >
             {children}

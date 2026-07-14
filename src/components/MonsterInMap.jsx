@@ -8,6 +8,14 @@ export default function MonsterInMap({ monster }) {
         <>
             {monster && (
                 <div className="tile-unit">
+                    <div className="hp-bar">
+                        <div
+                            className="hp-bar-fill"
+                            style={{
+                                width: `${(monster.hp / monster.maxHp) * 100}%`
+                            }}
+                        />
+                    </div>
 
                     {monster.type === "WOLF" && <img src={wolfImg} alt="👤" />
                     }

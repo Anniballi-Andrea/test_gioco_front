@@ -13,10 +13,15 @@
 .map-container {
   width: 100%;
   height: 90vh;
-
   overflow: auto;
-
   cursor: grab;
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.map-container::-webkit-scrollbar {
+  display: none;
 }
 
 .map-container:active {
@@ -76,6 +81,33 @@
   object-fit: contain;
 }
 
+.unit-status {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+
+  display: flex;
+  gap: 2px;
+
+  z-index: 6;
+  pointer-events: none;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 2px;
+  border: 1px solid black;
+}
+
+.status-dot.movement {
+  background: #2196f3;
+}
+
+.status-dot.action {
+  background: #ff9800;
+}
 
 
 .tile-deposit img {
@@ -183,4 +215,27 @@
   border: 2px solid #2c3e50;
   background-color: black;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.hp-bar {
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  width: calc(100% - 8px);
+  height: 5px;
+
+  background: rgba(40, 40, 40, 0.9);
+  border: 1px solid black;
+  border-radius: 2px;
+
+  overflow: hidden;
+  z-index: 5;
+
+  pointer-events: none;
+}
+
+.hp-bar-fill {
+  height: 100%;
+  background: #33cc33;
+  transition: width 0.25s ease;
 }

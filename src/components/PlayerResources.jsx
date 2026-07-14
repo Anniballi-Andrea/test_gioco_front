@@ -7,36 +7,37 @@ export default function PlayerResources() {
 
     const {
         gameState,
-        setMapOnPortal
+
     } = useGame()
+
+    if (!gameState?.resources) {
+        return <div className="text-center mt-3 text-muted"><small>Caricamento risorse...</small></div>;
+    }
 
 
     return (
         <>
-            <div className="text-center">
-                <strong>Cristalli</strong>
-            </div>
-            <div className="row row-cols-3 text-center g-1 mb-3">
-                <div className="col py-2 bg-danger bg-opacity-10 border border-danger-subtle rounded-start">
-                    <small className="d-block text-danger fw-bold"><img src={redCrystalImg} alt="rosso" /></small>
-                    <strong>{gameState.resources.RED_CRYSTAL ?? 0}</strong>
-
+            <div className="d-flex flex-column gap-2 mt-3">
+                <div className="d-flex align-items-center gap-3 px-2 py-1">
+                    <img src={redCrystalImg} alt="rosso" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+                    <strong className="fs-5 text-danger">{gameState.resources.RED_CRYSTAL ?? 0}</strong>
                 </div>
-                <div className="col py-2 bg-primary bg-opacity-10 border border-primary-subtle">
-                    <small className="d-block text-primary fw-bold"><img src={bluCrystalImg} alt="blu" /></small>
-                    <strong>{gameState.resources.BLUE_CRYSTAL ?? 0}</strong>
-
+                <div className="d-flex align-items-center gap-3 px-2 py-1">
+                    <img src={bluCrystalImg} alt="blu" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+                    <strong className="fs-5 text-primary">{gameState.resources.BLUE_CRYSTAL ?? 0}</strong>
                 </div>
-                <div className="col py-2 bg-success bg-opacity-10 border border-success-subtle rounded-end">
-                    <small className="d-block text-success fw-bold"><img src={greenCrystalImg} alt="rosso" /></small>
-                    <strong>{gameState.resources.GREEN_CRYSTAL ?? 0}</strong>
-
+                <div className="d-flex align-items-center gap-3 px-2 py-1">
+                    <img src={greenCrystalImg} alt="verde" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+                    <strong className="fs-5 text-success">{gameState.resources.GREEN_CRYSTAL ?? 0}</strong>
+                </div>
+                <div className="d-flex align-items-center gap-3 px-2 py-1">
+                    👤
+                    <strong className="fs-5 text-success">{gameState.spawnPower ?? 0}/10</strong>
                 </div>
 
+
             </div>
-            <div>
-                <button className="btn btn-warning" onClick={() => setMapOnPortal(true)}>Portal</button>
-            </div>
+
         </>
     )
 }
