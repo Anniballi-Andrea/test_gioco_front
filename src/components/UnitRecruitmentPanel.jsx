@@ -6,6 +6,7 @@ import ButtonSpawnUnit from "./ButtonSpawnUnit";
 import warriorImg from "../assets/img/entity/warrior.png"
 import wizardImg from "../assets/img/entity/wizard.png"
 import archerImg from "../assets/img/entity/archer.png"
+import expolerImg from "../assets/img/entity/explorer.png"
 import { useGame } from "../context/GameContext";
 
 
@@ -38,6 +39,9 @@ export default function UnitRecruitmentPanel() {
                 </div>
                 <div className="col">
                     <ButtonSpawnUnit current={'ARCHER'} cost={15} color={"success"} img={greenCrystalImg} unit={archerImg} resource={"GREEN_CRYSTAL"} />
+                </div>
+                <div className="col">
+                    <ButtonSpawnUnit current={'EXPLORER'} cost={5} color={"danger"} img={redCrystalImg} unit={expolerImg} resource={"RED_CRYSTAL"} />
                 </div>
 
             </div>

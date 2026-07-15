@@ -180,7 +180,7 @@
 }
 
 .water {
-  background-image: url(./assets/img/tyles/wather.png);
+  background-image: url(./assets/img/tyles/water.png);
 }
 
 .forest {
@@ -217,6 +217,7 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+
 .hp-bar {
   position: absolute;
   bottom: 2px;
@@ -238,4 +239,9 @@
   height: 100%;
   background: #33cc33;
   transition: width 0.25s ease;
+}
+
+.unit_icon {
+  max-height: 32px;
+  width: 32px;
 }

@@ -2,6 +2,7 @@
 import warriorImg from "../assets/img/entity/warrior.png"
 import wizardImg from "../assets/img/entity/wizard.png"
 import archerImg from "../assets/img/entity/archer.png"
+import expolerImg from "../assets/img/entity/explorer.png"
 
 export default function UnitInMap({ unitOnTile }) {
 
@@ -44,6 +45,9 @@ export default function UnitInMap({ unitOnTile }) {
                     }
                     {
                         unitOnTile.type === "ARCHER" && <img src={archerImg} alt="" />
+                    }
+                    {
+                        unitOnTile.type === "EXPLORER" && <img src={expolerImg} alt="" />
                     }
                 </div>
 

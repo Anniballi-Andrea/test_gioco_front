@@ -20,9 +20,7 @@ export default function ButtonSpawnUnit({ current, cost, color, img, unit, resou
         >
             <div className="d-flex  align-items-center">
                 <div >
-                    <img src={unit} alt="" />
-
-
+                    <img className="unit_icon" src={unit} alt="" />
                 </div>
                 <div>
                     <span className={`badge bg-${color} ms-2 d-flex align-items-center gap-1`}>{`${cost}`}

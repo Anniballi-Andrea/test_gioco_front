@@ -2,6 +2,23 @@ import { useRef } from "react";
 import { useGame } from "../context/GameContext"
 import { useEffect } from "react";
 import { useState } from "react";
+import grassImg from "../assets/img/tyles/grass.png"
+import hillImg from "../assets/img/tyles/hill.png"
+import waterImg from "../assets/img/tyles/water.png"
+import mountainImg from "../assets/img/tyles/mountain.png"
+import forestImg from "../assets/img/tyles/forest.png"
+
+const grassElement = new Image();
+const hillElement = new Image();
+const waterElement = new Image();
+const mountainElement = new Image();
+const forestElement = new Image();
+hillElement.src = hillImg;
+grassElement.src = grassImg;
+waterElement.src = waterImg;
+mountainElement.src = mountainImg;
+forestElement.src = forestImg;
+
 
 export default function MiniMap() {
 
@@ -75,37 +92,74 @@ export default function MiniMap() {
         const ctx = canvasRef.current.getContext(`2d`);
 
         ctx.clearRect(0, 0, width, height);
+        const grassPattern = ctx.createPattern(grassElement, 'repeat');
+        const hillPattern = ctx.createPattern(hillElement, 'repeat');
+        const mountainPattern = ctx.createPattern(mountainElement, 'repeat');
+        const waterPattern = ctx.createPattern(waterElement, 'repeat');
+        const forestPattern = ctx.createPattern(forestElement, 'repeat');
+
+        if (grassElement.complete && grassPattern && grassElement.naturalWidth > 0) {
+            const matrix = new DOMMatrix();
+            const scale = MINIMAP_TILE_SIZE / grassElement.naturalWidth;
+            matrix.scaleSelf(scale, scale);
+            grassPattern.setTransform(matrix);
+        }
+
+        if (hillElement.complete && hillPattern && hillElement.naturalWidth > 0) {
+            const matrix = new DOMMatrix();
+            const scale = MINIMAP_TILE_SIZE / hillElement.naturalWidth;
+            matrix.scaleSelf(scale, scale);
+            hillPattern.setTransform(matrix);
+        }
+        if (mountainElement.complete && mountainPattern && mountainElement.naturalWidth > 0) {
+            const matrix = new DOMMatrix();
+            const scale = MINIMAP_TILE_SIZE / mountainElement.naturalWidth;
+            matrix.scaleSelf(scale, scale);
+            mountainPattern.setTransform(matrix);
+        }
+        if (waterElement.complete && waterPattern && waterElement.naturalWidth > 0) {
+            const matrix = new DOMMatrix();
+            const scale = MINIMAP_TILE_SIZE / waterElement.naturalWidth;
+            matrix.scaleSelf(scale, scale);
+            waterPattern.setTransform(matrix);
+        }
+        if (forestElement.complete && forestPattern && forestElement.naturalWidth > 0) {
+            const matrix = new DOMMatrix();
+            const scale = MINIMAP_TILE_SIZE / forestElement.naturalWidth;
+            matrix.scaleSelf(scale, scale);
+            forestPattern.setTransform(matrix);
+        }
 
         for (let y = 0; y < gameState.map.height; y++) {
             for (let x = 0; x < gameState.map.width; x++) {
 
                 const tile = gameState.map.tiles?.[y]?.[x];
 
-                let terrainColor = '#111';
+                let terrainStyle = '#111';
 
                 if (tile && tile.terrain) {
                     switch (tile.terrain) {
                         case 'GRASS':
-                            terrainColor = '#90ee90'; // Verde chiaro
+                            terrainStyle = grassElement.complete ? grassPattern : '#90ee90';
                             break;
                         case 'FOREST':
-                            terrainColor = '#1e5631'; // Verde scuro
+                            terrainStyle = forestElement.complete ? forestPattern : '#8b4513';
                             break;
                         case 'MOUNTAIN':
-                            terrainColor = '#7b7d7d'; // Grigio
+                            terrainStyle = mountainElement.complete ? mountainPattern : '#8b4513';
                             break;
                         case 'HILL':
-                            terrainColor = '#8b4513'; // Marrone
+                            terrainStyle = hillElement.complete ? hillPattern : '#8b4513';
                             break;
                         case 'WATER':
-                            terrainColor = '#1b4f72'; // Blu scuro (scuro per non confondersi con le unità)
+                            terrainStyle = waterElement.complete ? waterPattern : '#8b4513';
                             break;
                         default:
-                            terrainColor = '#2c3e50';
+                            terrainStyle = '#2c3e50';
                     }
                 }
 
-                ctx.fillStyle = terrainColor;
+                ctx.fillStyle = terrainStyle;
                 ctx.fillRect(x * MINIMAP_TILE_SIZE, y * MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE, MINIMAP_TILE_SIZE);
 
                 const deposit = gameState.map.deposits?.[y]?.[x];
@@ -185,6 +239,7 @@ export default function MiniMap() {
     return (
         <div className="miniMap">
             <canvas
+                className=""
                 ref={canvasRef}
                 width={width}
                 height={height}
