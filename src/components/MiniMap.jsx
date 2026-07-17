@@ -5,18 +5,26 @@ import { useState } from "react";
 import grassImg from "../assets/img/tyles/grass.png"
 import hillImg from "../assets/img/tyles/hill.png"
 import waterImg from "../assets/img/tyles/water.png"
+import shallowaterImg from "../assets/img/tyles/shallow-water.png"
+import deepWaterImg from "../assets/img/tyles/deep-water.png"
 import mountainImg from "../assets/img/tyles/mountain.png"
 import forestImg from "../assets/img/tyles/forest.png"
 
 const grassElement = new Image();
 const hillElement = new Image();
 const waterElement = new Image();
+const shallowWaterElement = new Image();
+const deepWaterElement = new Image();
 const mountainElement = new Image();
+const highMountainElement = new Image();
 const forestElement = new Image();
 hillElement.src = hillImg;
 grassElement.src = grassImg;
 waterElement.src = waterImg;
+shallowWaterElement.src = shallowaterImg;
+deepWaterElement.src = deepWaterImg;
 mountainElement.src = mountainImg;
+highMountainElement.src = mountainImg;
 forestElement.src = forestImg;
 
 
@@ -95,7 +103,10 @@ export default function MiniMap() {
         const grassPattern = ctx.createPattern(grassElement, 'repeat');
         const hillPattern = ctx.createPattern(hillElement, 'repeat');
         const mountainPattern = ctx.createPattern(mountainElement, 'repeat');
+        const higtMountainPattern = ctx.createPattern(highMountainElement, 'repeat');
         const waterPattern = ctx.createPattern(waterElement, 'repeat');
+        const shallowWaterPattern = ctx.createPattern(shallowWaterElement, 'repeat');
+        const deepWaterPattern = ctx.createPattern(deepWaterElement, 'repeat');
         const forestPattern = ctx.createPattern(forestElement, 'repeat');
 
         if (grassElement.complete && grassPattern && grassElement.naturalWidth > 0) {
@@ -117,11 +128,29 @@ export default function MiniMap() {
             matrix.scaleSelf(scale, scale);
             mountainPattern.setTransform(matrix);
         }
+        if (highMountainElement.complete && higtMountainPattern && highMountainElement.naturalWidth > 0) {
+            const matrix = new DOMMatrix();
+            const scale = MINIMAP_TILE_SIZE / highMountainElement.naturalWidth;
+            matrix.scaleSelf(scale, scale);
+            higtMountainPattern.setTransform(matrix);
+        }
+        if (shallowWaterElement.complete && shallowWaterPattern && shallowWaterElement.naturalWidth > 0) {
+            const matrix = new DOMMatrix();
+            const scale = MINIMAP_TILE_SIZE / shallowWaterElement.naturalWidth;
+            matrix.scaleSelf(scale, scale);
+            shallowWaterPattern.setTransform(matrix);
+        }
         if (waterElement.complete && waterPattern && waterElement.naturalWidth > 0) {
             const matrix = new DOMMatrix();
             const scale = MINIMAP_TILE_SIZE / waterElement.naturalWidth;
             matrix.scaleSelf(scale, scale);
             waterPattern.setTransform(matrix);
+        }
+        if (deepWaterElement.complete && deepWaterPattern && deepWaterElement.naturalWidth > 0) {
+            const matrix = new DOMMatrix();
+            const scale = MINIMAP_TILE_SIZE / deepWaterElement.naturalWidth;
+            matrix.scaleSelf(scale, scale);
+            deepWaterPattern.setTransform(matrix);
         }
         if (forestElement.complete && forestPattern && forestElement.naturalWidth > 0) {
             const matrix = new DOMMatrix();
@@ -148,11 +177,20 @@ export default function MiniMap() {
                         case 'MOUNTAIN':
                             terrainStyle = mountainElement.complete ? mountainPattern : '#8b4513';
                             break;
+                        case 'HIGH_MOUNTAIN':
+                            terrainStyle = mountainElement.complete ? mountainPattern : '#8b4513';
+                            break;
                         case 'HILL':
                             terrainStyle = hillElement.complete ? hillPattern : '#8b4513';
                             break;
+                        case 'SHALLOW_WATER':
+                            terrainStyle = shallowWaterElement.complete ? shallowWaterPattern : '#8b4513';
+                            break;
                         case 'WATER':
                             terrainStyle = waterElement.complete ? waterPattern : '#8b4513';
+                            break;
+                        case 'DEEP_WATER':
+                            terrainStyle = deepWaterElement.complete ? deepWaterPattern : '#8b4513';
                             break;
                         default:
                             terrainStyle = '#2c3e50';

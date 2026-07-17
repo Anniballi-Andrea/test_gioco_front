@@ -179,8 +179,16 @@
   background-image: url(./assets/img/tyles/grass.png);
 }
 
+.shallow_water {
+  background-image: url(./assets/img/tyles/shallow-water.png);
+}
+
 .water {
   background-image: url(./assets/img/tyles/water.png);
+}
+
+.deep_water {
+  background-image: url(./assets/img/tyles/deep-water.png);
 }
 
 .forest {
@@ -189,6 +197,10 @@
 
 .mountain {
   background-image: url(./assets/img/tyles/mountain.png);
+}
+
+.high_mountain {
+  background-image: url(./assets/img/tyles/higth-mountain.png);
 }
 
 .hill {
